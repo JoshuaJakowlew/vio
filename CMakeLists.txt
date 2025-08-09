@@ -9,6 +9,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(VIO_BUILD_APP "Build the sample app" ON)
 
+
+find_package(ffmpeg-custom REQUIRED)
+find_package(spdlog REQUIRED)
+
 add_library(vio)
 
 target_sources(vio
@@ -26,9 +30,22 @@ target_include_directories(vio
 
 target_compile_features(vio PUBLIC cxx_std_20)
 
+# Link ffmpeg-custom libraries to vio
+target_link_libraries(vio
+  PUBLIC
+    ffmpeg-custom::avcodec
+    ffmpeg-custom::avformat
+    ffmpeg-custom::avutil
+    ffmpeg-custom::swscale
+)
+
 if(VIO_BUILD_APP)
   add_executable(vio_test_app ${CMAKE_CURRENT_SOURCE_DIR}/apps/vio_test/main.cpp)
-  target_link_libraries(vio_test_app PRIVATE vio)
+  target_link_libraries(vio_test_app
+    PRIVATE
+      vio
+      spdlog::spdlog
+  )
 endif()
 
 
