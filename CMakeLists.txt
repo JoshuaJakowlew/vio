@@ -1,0 +1,34 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(vio VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(VIO_BUILD_APP "Build the sample app" ON)
+
+add_library(vio)
+
+target_sources(vio
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/vio.cpp
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/vio/vio.hpp>
+)
+
+target_include_directories(vio
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_compile_features(vio PUBLIC cxx_std_20)
+
+if(VIO_BUILD_APP)
+  add_executable(vio_test_app ${CMAKE_CURRENT_SOURCE_DIR}/apps/vio_test/main.cpp)
+  target_link_libraries(vio_test_app PRIVATE vio)
+endif()
+
+

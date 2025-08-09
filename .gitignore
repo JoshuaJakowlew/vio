@@ -1,0 +1,17 @@
+# Build artifacts
+build/
+cmake-build-*/
+
+# Conan local cache output folders (if any)
+conan/
+
+# IDE
+.vscode/
+.idea/
+
+# Others
+.cache/
+compile_commands.json
+*.log
+
+
