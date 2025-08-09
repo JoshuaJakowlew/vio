@@ -19,15 +19,7 @@ int main(int argc, char* argv[]) {
     std::string video_path = argv[1];
     
     try {
-        // Get video information
-        SPDLOG_INFO("=== Getting Video Information ===");
-        vio::VideoInfo info = vio::get_video_info(video_path);
-        
-        SPDLOG_INFO("Video file: {}", video_path);
-        SPDLOG_INFO("Resolution: {}x{}", info.width, info.height);
-        SPDLOG_INFO("FPS: {}/{} ({})", info.fps_num, info.fps_den, static_cast<double>(info.fps_num) / info.fps_den);
-        SPDLOG_INFO("Duration: {} seconds", info.duration_seconds);
-        SPDLOG_INFO("Codec: {}", info.codec_name);        
+        vio::decode(video_path);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error: {}", e.what());
         return 1;

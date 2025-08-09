@@ -11,12 +11,14 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 
+
+
 namespace vio {
 
-std::string version();
+void decode(const std::string& input_path);
 
-// FFmpeg sample function
-bool process_video_file(const std::string& input_path, const std::string& output_path);
+std::string version();
+bool reencode_video_file(const std::string& input_path, const std::string& output_path);
 
 // Video info structure
 struct VideoInfo {
