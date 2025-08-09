@@ -12,6 +12,7 @@ class VioRecipe(ConanFile):
 
     def requirements(self):
         self.requires("spdlog/1.15.3")
+        self.requires("fmt/11.2.0")
         self.requires(
             "ffmpeg-custom/7.1.1",
             options={

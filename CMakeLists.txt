@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(vio VERSION 0.1.0 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -12,6 +12,7 @@ option(VIO_BUILD_APP "Build the sample app" ON)
 
 find_package(ffmpeg-custom REQUIRED)
 find_package(spdlog REQUIRED)
+find_package(fmt REQUIRED)
 
 add_library(vio)
 
@@ -37,6 +38,7 @@ target_link_libraries(vio
     ffmpeg-custom::avformat
     ffmpeg-custom::avutil
     ffmpeg-custom::swscale
+    fmt::fmt
 )
 
 if(VIO_BUILD_APP)
