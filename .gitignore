@@ -2,9 +2,6 @@
 build/
 cmake-build-*/
 
-# Conan local cache output folders (if any)
-conan/
-
 # IDE
 .vscode/
 .idea/
@@ -13,5 +10,3 @@ conan/
 .cache/
 compile_commands.json
 *.log
-
-

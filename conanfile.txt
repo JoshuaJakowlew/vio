@@ -1,9 +1,0 @@
-[generators]
-CMakeDeps
-CMakeToolchain
-
-# To add dependencies later, list them under [requires], e.g.:
-# [requires]
-# fmt/11.0.2
-
-
