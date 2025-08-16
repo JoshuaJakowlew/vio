@@ -5,7 +5,8 @@
 
 #include <spdlog/spdlog.h>
 
-void decode(const std::string& input_path);
+// demux mp4 -> decode h264 -> encode libx264 -> save raw h264 stream
+void process(const std::string& input_path);
 
 int main(int argc, char* argv[]) {
     spdlog::set_level(spdlog::level::debug);
@@ -23,7 +24,7 @@ int main(int argc, char* argv[]) {
     
     try {
         // av_log_set_level(AV_LOG_QUIET);
-        decode(video_path);
+        process(video_path);
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error: {}", e.what());
         return 1;
@@ -48,7 +49,7 @@ void encode_frame(vio::ffmpeg::av_codec& encoder, const vio::ffmpeg::av_frame& f
     }
 }
 
-void decode(const std::string& input_path) {
+void process(const std::string& input_path) {
     SPDLOG_INFO("Decoding video file: {}", input_path);
 
     auto format = vio::ffmpeg::av_format::open_url(input_path).value();
@@ -109,44 +110,3 @@ void decode(const std::string& input_path) {
     }
     // decode_frame(decoder, vio::ffmpeg::av_packet::eos(), frame);
 }
-
-void encode(const vio::ffmpeg::av_frame& frame) {
-    auto codec = vio::ffmpeg::av_codec_info::find_encoder("libx264").value();
-    auto encoder = vio::ffmpeg::av_codec::alloc(codec).value();
-    
-    const AVFrame* frame_ptr = frame;
-    AVCodecContext* encoder_ptr = encoder;
-    
-    /* put sample parameters */
-    encoder_ptr->bit_rate = 400000;
-    /* resolution must be a multiple of two */
-    encoder_ptr->width = frame_ptr->width;
-    encoder_ptr->height = frame_ptr->height;
-    /* frames per second */
-    encoder_ptr->time_base = (AVRational){1, 25};
-    encoder_ptr->framerate = (AVRational){25, 1};
-
-    /* emit one intra frame every ten frames
-     * check frame pict_type before passing frame
-     * to encoder, if frame->pict_type is AV_PICTURE_TYPE_I
-     * then gop_size is ignored and the output of encoder
-     * will always be I frame irrespective to gop_size
-     */
-    encoder_ptr->gop_size = 10;
-    encoder_ptr->max_b_frames = 1;
-    encoder_ptr->pix_fmt = AV_PIX_FMT_YUV420P;
-
-    encoder.open(codec);
-
-    auto out_packet = vio::ffmpeg::av_packet::alloc().value();
-    encoder.push_frame(frame);
-
-    while (!encoder.receive_packet(out_packet)) {
-        // do something with the packet
-        SPDLOG_INFO("got packet");
-        out_packet.unref();
-    }
-}
-
-
-
