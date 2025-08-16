@@ -9,38 +9,38 @@ extern "C" {
 namespace vio::ffmpeg {
 
 struct av_error {
-int code;
+    int code;
 
-constexpr av_error(int code) noexcept
-    : code(code)
-{}
+    constexpr av_error(int code) noexcept
+        : code(code)
+    {}
 
-constexpr av_error(const av_error&) noexcept = default;
-constexpr av_error(av_error&&) noexcept = default;
+    constexpr av_error(const av_error&) noexcept = default;
+    constexpr av_error(av_error&&) noexcept = default;
 
-constexpr av_error& operator=(int code) noexcept {
-    this->code = code; return *this;
-}
+    constexpr av_error& operator=(int code) noexcept {
+        this->code = code; return *this;
+    }
 
-constexpr av_error& operator=(const av_error&) noexcept = default;
-constexpr av_error& operator=(av_error&&) noexcept = default;
+    constexpr av_error& operator=(const av_error&) noexcept = default;
+    constexpr av_error& operator=(av_error&&) noexcept = default;
 
-[[nodiscard]] explicit operator std::string() const noexcept {
-    return av_err2str(code);
-}
+    [[nodiscard]] explicit operator std::string() const noexcept {
+        return av_err2str(code);
+    }
 
-[[nodiscard]] constexpr bool operator==(const av_error& rhs) const noexcept {
-    return code == rhs.code;
-}
+    [[nodiscard]] constexpr bool operator==(const av_error& rhs) const noexcept {
+        return code == rhs.code;
+    }
 
-[[nodiscard]] constexpr bool operator==(int rhs) const noexcept {
-    return code == rhs;
-}
+    [[nodiscard]] constexpr bool operator==(int rhs) const noexcept {
+        return code == rhs;
+    }
 
-// False if no error
-[[nodiscard]] operator bool() const noexcept {
-    return code < 0;
-}
+    // False if no error
+    [[nodiscard]] operator bool() const noexcept {
+        return code < 0;
+    }
 };
 
 template<typename T>

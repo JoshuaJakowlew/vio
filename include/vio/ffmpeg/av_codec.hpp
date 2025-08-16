@@ -20,9 +20,7 @@ namespace vio::ffmpeg {
         av_codec(av_codec&& other) noexcept;
         av_codec& operator=(av_codec&& other) noexcept;
 
-        [[nodiscard]] operator AVCodecContext*() noexcept {
-            return m_codec_ctx;
-        }
+        [[nodiscard]] operator AVCodecContext*() noexcept;
 
         av_error set_params(av_codec_params params) noexcept;
         av_error open(av_codec_info codec_info) noexcept;

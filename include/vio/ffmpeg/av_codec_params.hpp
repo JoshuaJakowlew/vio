@@ -7,13 +7,9 @@ extern "C" {
 namespace vio::ffmpeg {
     class av_codec_params {
     public:
-        av_codec_params(AVCodecParameters* params) noexcept
-            : m_params(params)
-        {}
+        av_codec_params(AVCodecParameters* params) noexcept;
     
-        [[nodiscard]] operator const AVCodecParameters*() const noexcept {
-            return m_params;
-        }
+        [[nodiscard]] operator const AVCodecParameters*() const noexcept;
     private:
         AVCodecParameters* m_params;
     };

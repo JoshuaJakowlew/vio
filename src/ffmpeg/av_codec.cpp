@@ -35,6 +35,10 @@ av_codec& av_codec::operator=(av_codec&& other) noexcept {
     return *this;
 }
 
+av_codec::operator AVCodecContext*() noexcept {
+    return m_codec_ctx;
+}
+
 av_error av_codec::set_params(av_codec_params params) noexcept {
     return avcodec_parameters_to_context(m_codec_ctx, params);
 }
