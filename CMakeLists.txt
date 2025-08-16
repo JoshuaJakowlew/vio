@@ -39,6 +39,7 @@ target_link_libraries(vio
     ffmpeg-custom::avutil
     ffmpeg-custom::swscale
     fmt::fmt
+    spdlog::spdlog
 )
 
 if(VIO_BUILD_APP)
