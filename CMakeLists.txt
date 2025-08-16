@@ -19,6 +19,7 @@ add_library(vio)
 target_sources(vio
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vio.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ffmpeg/av_codec.cpp
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/vio/vio.hpp>
 )

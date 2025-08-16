@@ -34,16 +34,16 @@ int main(int argc, char* argv[]) {
 }
 
 void decode_frame(vio::ffmpeg::av_codec& decoder, const vio::ffmpeg::av_packet& packet, vio::ffmpeg::av_frame& frame, auto&& callback) {
-    decoder.push_packet(packet);
-    while (!decoder.receive_frame(frame)) {
+    decoder.push(packet);
+    while (!decoder.receive(frame)) {
         callback(frame);
         frame.unref();
     }
 }
 void encode_frame(vio::ffmpeg::av_codec& encoder, const vio::ffmpeg::av_frame& frame, vio::ffmpeg::av_packet& packet, auto&& callback) {
-    encoder.push_frame(frame);
+    encoder.push(frame);
 
-    while (!encoder.receive_packet(packet)) {
+    while (!encoder.receive(packet)) {
         callback(packet);
         packet.unref();
     }
