@@ -24,7 +24,21 @@ namespace vio::ffmpeg {
         [[nodiscard]] operator AVPacket*() noexcept;
         [[nodiscard]] operator const AVPacket*() const noexcept;
 
+        [[nodiscard]] AVPacket* operator->() noexcept
+        {
+            return m_packet;
+        }
+
+        [[nodiscard]] const AVPacket* operator->() const noexcept
+        {
+            return m_packet;
+        }
+
         void unref() noexcept;
+
+        void rescale_ts(AVRational src, AVRational dst) noexcept {
+            av_packet_rescale_ts(m_packet, src, dst);
+        }
     private:
         AVPacket* m_packet;
     };

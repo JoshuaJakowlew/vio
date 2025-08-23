@@ -10,6 +10,10 @@ av_result<av_frame> av_frame::alloc() noexcept {
     return av_frame(frame);
 }
 
+av_frame av_frame::eos() noexcept {
+    return av_frame(nullptr);
+}
+
 av_frame::av_frame(AVFrame* frame) noexcept
     : m_frame(frame)
 {}

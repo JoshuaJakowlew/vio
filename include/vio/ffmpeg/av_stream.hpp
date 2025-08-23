@@ -7,6 +7,7 @@ extern "C" {
 #include <spdlog/spdlog.h>
 
 #include "vio/ffmpeg/av_error.hpp"
+#include "vio/ffmpeg/av_codec_params.hpp"
 
 namespace vio::ffmpeg {
 
@@ -19,6 +20,11 @@ public:
 
     [[nodiscard]] bool is_video() const noexcept;
     [[nodiscard]] bool is_audio() const noexcept;
+
+    av_error set_params(av_codec_params params) noexcept {
+        SPDLOG_INFO("m_stream->codecpar: {}", (uintptr_t)m_stream);
+        return avcodec_parameters_copy(m_stream->codecpar, params);
+    }
 private:
     AVStream* m_stream;
 };

@@ -16,7 +16,7 @@ av_format::av_format(AVFormatContext* format_ctx) noexcept
 {}
 
 av_format::~av_format() noexcept {
-    avformat_close_input(&m_ctx);
+    avformat_free_context(m_ctx);
     SPDLOG_INFO("av_format closed");
 }
 

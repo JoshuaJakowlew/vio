@@ -30,6 +30,14 @@ namespace vio::ffmpeg {
         
         av_error receive(av_packet& packet) noexcept;
         av_error receive(av_frame& frame) noexcept;
+
+        av_result<av_codec_params> parameters() {
+            av_codec_params params(avcodec_parameters_alloc()); // FIXME         
+            if (const auto err = avcodec_parameters_from_context(params, m_codec_ctx); err) {
+                return std::unexpected(av_error{err});
+            }
+            return params;
+        }
     private:
         AVCodecContext* m_codec_ctx;
     };
