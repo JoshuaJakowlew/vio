@@ -35,11 +35,7 @@ av_result<av_codec_info> av_codec_info::find_encoder(AVCodecID codec_id) noexcep
 }
 
 av_codec_info::av_codec_info(const AVCodec* codec) noexcept
-    : m_codec(codec)
+    : wrapped_pointer(codec)
 {}
-
-av_codec_info::operator const AVCodec*() const noexcept {
-    return m_codec;
-}
 
 } // namespace vio::ffmpeg {

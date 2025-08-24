@@ -15,37 +15,29 @@ av_packet av_packet::eos() noexcept {
 }
 
 av_packet::av_packet(AVPacket* packet) noexcept
-    : m_packet(packet)
+    : wrapped_pointer(packet)
 {}
 
 av_packet::~av_packet() noexcept {
-    av_packet_free(&m_packet);
+    av_packet_free(&m_ptr);
 }
 
 av_packet::av_packet(av_packet&& other) noexcept
-    : m_packet(other.m_packet)
+    : wrapped_pointer(other.m_ptr)
 {
-    other.m_packet = nullptr;
+    other.m_ptr = nullptr;
 }
 
 av_packet& av_packet::operator=(av_packet&& other) noexcept {
     if (this != &other) {
-        m_packet = other.m_packet;
-        other.m_packet = nullptr;
+        m_ptr = other.m_ptr;
+        other.m_ptr = nullptr;
     }
     return *this;
 }
 
-av_packet::operator AVPacket*() noexcept {
-    return m_packet;
-}
-
-av_packet::operator const AVPacket*() const noexcept {
-    return m_packet;
-}
-
 void av_packet::unref() noexcept {
-    av_packet_unref(m_packet);
+    av_packet_unref(m_ptr);
 }
 
 } // namespace vio::ffmpeg {

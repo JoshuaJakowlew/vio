@@ -8,10 +8,11 @@ extern "C" {
 
 #include "vio/ffmpeg/av_error.hpp"
 #include "vio/ffmpeg/av_codec_params.hpp"
+#include "vio/ffmpeg/wrapped_pointer.hpp"
 
 namespace vio::ffmpeg {
 
-class av_stream final {
+class av_stream final : public wrapped_pointer<AVStream> {
 public:
     av_stream(AVStream* stream) noexcept;
 
@@ -22,11 +23,9 @@ public:
     [[nodiscard]] bool is_audio() const noexcept;
 
     av_error set_params(av_codec_params params) noexcept {
-        SPDLOG_INFO("m_stream->codecpar: {}", (uintptr_t)m_stream);
-        return avcodec_parameters_copy(m_stream->codecpar, params);
+        SPDLOG_INFO("m_ptr->codecpar: {}", (uintptr_t)m_ptr);
+        return avcodec_parameters_copy(m_ptr->codecpar, params);
     }
-private:
-    AVStream* m_stream;
 };
 
 } // namespace vio::ffmpeg

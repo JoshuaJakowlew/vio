@@ -5,10 +5,11 @@ extern "C" {
 }
 
 #include "vio/ffmpeg/av_error.hpp"
+#include "vio/ffmpeg/wrapped_pointer.hpp"
 
 namespace vio::ffmpeg {
 
-class av_frame {
+class av_frame final : public wrapped_pointer<AVFrame> {
 public:
     [[nodiscard]] static av_result<av_frame> alloc() noexcept;
     [[nodiscard]] static av_frame eos() noexcept;
@@ -22,22 +23,7 @@ public:
     av_frame(av_frame&& other) noexcept;
     av_frame& operator=(av_frame&& other) noexcept;
 
-    [[nodiscard]] operator AVFrame*() noexcept;
-    [[nodiscard]] operator const AVFrame*() const noexcept;
-
-    [[nodiscard]] AVFrame* operator->() noexcept
-    {
-        return m_frame;
-    }
-
-    [[nodiscard]] const AVFrame* operator->() const noexcept
-    {
-        return m_frame;
-    }
-
     void unref() noexcept;
-private:
-    AVFrame* m_frame;
 };
 
 } // namespace vio::ffmpeg

@@ -5,9 +5,10 @@ extern "C" {
 }
 
 #include "vio/ffmpeg/av_error.hpp"
+#include "vio/ffmpeg/wrapped_pointer.hpp"
 
 namespace vio::ffmpeg {
-    class av_packet {
+    class av_packet final : public wrapped_pointer<AVPacket> {
     public:
         [[nodiscard]] static av_result<av_packet> alloc() noexcept;
         [[nodiscard]] static av_packet eos() noexcept;
@@ -21,25 +22,10 @@ namespace vio::ffmpeg {
         av_packet(av_packet&& other) noexcept;
         av_packet& operator=(av_packet&& other) noexcept;
 
-        [[nodiscard]] operator AVPacket*() noexcept;
-        [[nodiscard]] operator const AVPacket*() const noexcept;
-
-        [[nodiscard]] AVPacket* operator->() noexcept
-        {
-            return m_packet;
-        }
-
-        [[nodiscard]] const AVPacket* operator->() const noexcept
-        {
-            return m_packet;
-        }
-
         void unref() noexcept;
 
         void rescale_ts(AVRational src, AVRational dst) noexcept {
-            av_packet_rescale_ts(m_packet, src, dst);
+            av_packet_rescale_ts(m_ptr, src, dst);
         }
-    private:
-        AVPacket* m_packet;
     };
 } // namespace vio::ffmpeg

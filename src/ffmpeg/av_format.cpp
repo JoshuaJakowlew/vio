@@ -12,34 +12,34 @@ av_result<av_format> av_format::open_url(const std::string& url) noexcept {
 }
 
 av_format::av_format(AVFormatContext* format_ctx) noexcept
-    : m_ctx(format_ctx)
+    : wrapped_pointer(format_ctx)
 {}
 
 av_format::~av_format() noexcept {
-    avformat_free_context(m_ctx);
+    avformat_free_context(m_ptr);
     SPDLOG_INFO("av_format closed");
 }
 
 av_format::av_format(av_format&& other) noexcept
-    : m_ctx(other.m_ctx)
+    : wrapped_pointer(other.m_ptr)
 {
-    other.m_ctx = nullptr;
+    other.m_ptr = nullptr;
 }
 
 av_format& av_format::operator=(av_format&& other) noexcept {
     if (this != &other) {
-        m_ctx = other.m_ctx;
-        other.m_ctx = nullptr;
+        m_ptr = other.m_ptr;
+        other.m_ptr = nullptr;
     }
     return *this;
 }
 
 bool av_format::find_stream_info() noexcept {
-    return avformat_find_stream_info(m_ctx, nullptr) >= 0;
+    return avformat_find_stream_info(m_ptr, nullptr) >= 0;
 }
 
 av_error av_format::read_frame(av_packet& packet) noexcept {
-    return av_read_frame(m_ctx, packet);
+    return av_read_frame(m_ptr, packet);
 }
 
 } // namespace vio::ffmpeg {
