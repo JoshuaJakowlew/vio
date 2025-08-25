@@ -22,7 +22,7 @@ public:
     [[nodiscard]] bool is_video() const noexcept;
     [[nodiscard]] bool is_audio() const noexcept;
 
-    av_error set_params(av_codec_params params) noexcept {
+    av_error set_params(av_codec_params const & params) noexcept {
         SPDLOG_INFO("m_ptr->codecpar: {}", (uintptr_t)m_ptr);
         return avcodec_parameters_copy(m_ptr->codecpar, params);
     }

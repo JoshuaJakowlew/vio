@@ -16,8 +16,8 @@ av_format::av_format(AVFormatContext* format_ctx) noexcept
 {}
 
 av_format::~av_format() noexcept {
+    SPDLOG_INFO("av_format closed: m_ptr={}", (uintptr_t)m_ptr);
     avformat_free_context(m_ptr);
-    SPDLOG_INFO("av_format closed");
 }
 
 av_format::av_format(av_format&& other) noexcept
