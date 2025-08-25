@@ -5,6 +5,9 @@
 
 #include <spdlog/spdlog.h>
 
+#include "vio/input_format.hpp"
+#include "vio/output_format.hpp"
+
 // demux mp4 -> decode h264 -> encode libx264 -> save raw h264 stream
 void process(const std::string& input_path);
 
@@ -52,26 +55,24 @@ void encode_frame(vio::ffmpeg::av_codec& encoder, const vio::ffmpeg::av_frame& f
 void process(const std::string& input_path) {
     SPDLOG_INFO("Decoding video file: {}", input_path);
 
-    auto format = vio::ffmpeg::av_format::open_url(input_path).value();
-    SPDLOG_INFO("Opened video file: {}", input_path);
+    auto input = vio::input_format::from_url(input_path);
+    input.open();
+    auto const & stream = input.stream();
 
-    SPDLOG_INFO("Finding stream info");
-    format.find_stream_info();
-    auto stream = format.video_streams().front();
-    SPDLOG_INFO("Found video stream");
+    SPDLOG_INFO("Opened video file: {}", input_path);
 
     auto decoder_codec = vio::ffmpeg::av_codec_info::find_decoder("h264").value();
     auto decoder = vio::ffmpeg::av_codec::alloc(decoder_codec).value();
-    decoder.set_params(static_cast<AVStream*>(stream)->codecpar);
+    decoder.set_params(stream->codecpar);
     decoder.open(decoder_codec);
     SPDLOG_INFO("Opened decoder");
 
     auto encoder_codec = vio::ffmpeg::av_codec_info::find_encoder("libx264").value();
     auto encoder = vio::ffmpeg::av_codec::alloc(encoder_codec).value();
-    encoder.set_params(static_cast<AVStream*>(stream)->codecpar);
+    encoder.set_params(stream->codecpar);
     
     AVCodecContext* encoder_ptr = encoder;
-    int fps = 5;
+    int fps = 10;
     encoder_ptr->time_base = (AVRational){1, fps};
     encoder_ptr->framerate = (AVRational){fps, 1};
     encoder_ptr->max_b_frames = 0;
@@ -82,74 +83,53 @@ void process(const std::string& input_path) {
     encoder.open(encoder_codec);
     SPDLOG_INFO("Opened encoder");
 
-    // std::ofstream output(fmt::format("{}-enc.h264", input_path), std::ios_base::binary);
+    std::string output_path = fmt::format("./output.mp4", input_path);
+    auto output = vio::output_format::name("mp4");
+    if (!output.open(output_path, encoder.parameters().value())) {
+        SPDLOG_ERROR("failed to open output: {}", output_path);
+    }
 
-    auto out_format = vio::ffmpeg::av_format::alloc_output_format("mp4").value();
-    SPDLOG_INFO("out format allocated: {}", static_cast<AVFormatContext*>(out_format)->oformat->flags & AVFMT_GLOBALHEADER);
-
-    auto out_stream = out_format.new_stream().value();
-    // static_cast<AVStream *>(out_stream)->time_base = encoder_ptr->time_base;
-    SPDLOG_INFO("stream allocated");
-
-    auto params = encoder.parameters().value();
-    SPDLOG_INFO("Parameters created");
-
-    out_stream.set_params(params);
-    // static_cast<AVStream *>(out_stream)->codecpar->codec_tag = 0;
-    
-    av_dump_format(out_format, 0, nullptr, 1);
-
-    auto output_path = fmt::format("./output.mp4", input_path);
-    if (const auto err = out_format.open_output(output_path); err)
-        SPDLOG_ERROR("{}: {}", static_cast<std::string>(err), output_path);
-    out_format.write_header();
-
-    auto input_packet = vio::ffmpeg::av_packet::alloc().value();
     auto frame = vio::ffmpeg::av_frame::alloc().value();
     auto output_packet = vio::ffmpeg::av_packet::alloc().value();
     
     int frame_n = 0;
 
-    while (!format.read_frame(input_packet)) {
-        if (static_cast<AVPacket*>(input_packet)->stream_index == static_cast<AVStream*>(stream)->index) {
-            decode_frame(
-                decoder,
-                input_packet,
-                frame,
-                [&](vio::ffmpeg::av_frame& frame) {
-                    SPDLOG_INFO("decoded frame: pts={}", frame->pts);
-                    frame->pict_type = AV_PICTURE_TYPE_NONE;
-                    frame->pts = frame_n++;
-                    encode_frame(
-                        encoder,
-                        frame,
-                        output_packet,
-                        [&](vio::ffmpeg::av_packet& packet) {
-                        SPDLOG_INFO("encoded packet: pts={} dts={}", packet->pts, packet->dts);
+    while (auto pkt_view = input.read()) {
+        auto & input_packet = pkt_view.value();
+        decode_frame(
+            decoder,
+            input_packet,
+            frame,
+            [&](vio::ffmpeg::av_frame& frame) {
+                // SPDLOG_INFO("decoded frame: pts={}", frame->pts);
+                frame->pict_type = AV_PICTURE_TYPE_NONE;
+                frame->pts = frame_n++;
+                encode_frame(
+                    encoder,
+                    frame,
+                    output_packet,
+                    [&](vio::ffmpeg::av_packet& packet) {
+                    // SPDLOG_INFO("encoded packet: pts={} dts={}", packet->pts, packet->dts);
 
-                        auto etb = static_cast<AVCodecContext*>(encoder)->time_base;
-                        auto stb = static_cast<AVStream*>(out_stream)->time_base;
-                        SPDLOG_INFO("enc tb: {}/{} st tb: {}/{}", etb.num, etb.den, stb.num, stb.den);
-                        packet.rescale_ts(etb, stb);
+                    auto etb = encoder->time_base;
+                    auto stb = output.stream()->time_base;
+                    // SPDLOG_INFO("enc tb: {}/{} st tb: {}/{}", etb.num, etb.den, stb.num, stb.den);
+                    packet.rescale_ts(etb, stb);
 
-                        out_format.write_frame(packet);
-                    });
-                }
-            );
-        }
-        input_packet.unref();
+                    output.write(packet);
+                });
+            }
+        );
     }
+
     decode_frame(decoder, vio::ffmpeg::av_packet::eos(), frame, [](auto&&){});
     encode_frame(encoder, vio::ffmpeg::av_frame::eos(), output_packet, [](auto&&){});
 
-    SPDLOG_INFO("Close input");
-    format.close_input();
+    // SPDLOG_INFO("Write trailer");
+    // out_format.write_trailer();
 
-    SPDLOG_INFO("Write trailer");
-    out_format.write_trailer();
-
-    SPDLOG_INFO("Close output");
-    out_format.close_output();
+    // SPDLOG_INFO("Close output");
+    // out_format.close_output();
 
     SPDLOG_INFO("Done");
 }
