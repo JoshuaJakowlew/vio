@@ -62,6 +62,10 @@ public:
         m_format.close_output();
     }
 
+    bool global_header() const {
+        return m_format->oformat->flags & AVFMT_GLOBALHEADER;
+    }
+
     template<typename Self>
     [[nodiscard]] auto && stream(this Self && self) noexcept {
         return std::forward_like<Self>(self.m_stream);

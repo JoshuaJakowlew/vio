@@ -39,6 +39,11 @@ public:
     auto && value(this Self && self) noexcept {
         return std::forward_like<Self>(*self.m_packet_ref);
     }
+
+    template <typename Self>
+    auto operator->(this Self && self) noexcept {
+        return std::forward_like<Self>(*self.m_packet_ref).operator->();
+    }
 private:
     ffmpeg::av_packet *m_packet_ref{nullptr};
 };
